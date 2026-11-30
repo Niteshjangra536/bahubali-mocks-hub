@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GS Complete Mock Test Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">GS</div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">GS Mock Test Portal</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Chapter-wise Practice &bull; +2 / -0.5 Marking</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openImportBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">+ Import JSON</button>
+        <button id="themeToggleBtn" type="button" aria-label="Toggle theme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm"><span id="themeIcon">🌙</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-sm font-medium transition-all"></div>
+
+  <main id="homeView" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-6 sm:p-8 text-white shadow-md mb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-3">Interactive Exam Simulator</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Apni Taiyari Test Karein</h2>
+          <p class="text-indigo-100 text-sm sm:text-base">Chapter chunein, real-time timer ke saath test dein, question palette se questions track karein aur negative marking ke saath detailed solutions dekhein.</p>
+        </div>
+        <button id="startFullMockBtn" type="button" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-bold text-sm shadow hover:bg-indigo-50 transition-colors">Start Full Mixed Mock</button>
+      </div>
+    </section>
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 custom-scroll" id="subjectTabs"></div>
+    <div id="chapterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+  </main>
+
+  <section id="examView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="min-w-0">
+        <p id="examSubjectBadge" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide"></p>
+        <h2 id="examChapterTitle" class="font-bold text-base sm:text-lg truncate"></h2>
+      </div>
+      <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+        <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold text-sm sm:text-base"><span>⏱</span><span id="timerDisplay">00:00</span></div>
+        <button id="togglePaletteBtn" type="button" class="lg:hidden px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Palette</button>
+        <button id="submitTestBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800 mb-5">
+          <div class="flex items-center gap-2">
+            <span id="questionCounter" class="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-sm">Question 1</span>
+            <span id="reviewStatusBadge" class="hidden px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-semibold text-xs">Marked for Review</span>
+          </div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Marks: <span class="text-emerald-600 font-semibold">+2.0</span> / <span class="text-rose-600 font-semibold">-0.5</span></div>
+        </div>
+        <h3 id="questionText" class="text-base sm:text-lg font-semibold leading-relaxed mb-6"></h3>
+        <div id="optionsContainer" class="space-y-3 mb-8"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="prevBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">&larr; Previous</button>
+            <button id="clearBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Clear</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="markReviewBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 hover:bg-purple-200 text-sm font-semibold">Mark for Review &amp; Next</button>
+            <button id="saveNextBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save &amp; Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="paletteSidebar" class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4"><h4 class="font-bold text-sm uppercase tracking-wider text-slate-500">Question Palette</h4><button id="closePaletteBtn" type="button" class="lg:hidden text-xs font-semibold text-slate-500">Close</button></div>
+        <div class="grid grid-cols-2 gap-2 text-xs mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-emerald-500"></span><span>Answered (<b id="countAnswered">0</b>)</span></div>
+          <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-rose-500"></span><span>Not Answered (<b id="countNotAnswered">0</b>)</span></div>
+          <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-purple-600"></span><span>Marked (<b id="countMarked">0</b>)</span></div>
+          <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-700"></span><span>Not Visited (<b id="countNotVisited">0</b>)</span></div>
+        </div>
+        <div id="paletteGrid" class="grid grid-cols-5 gap-2"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="resultView" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800 mb-6">
+        <div><span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Test Completed</span><h2 id="resultChapterTitle" class="text-2xl font-extrabold mt-1"></h2><p id="resultTimeTaken" class="text-sm text-slate-500 mt-1"></p></div>
+        <div class="flex flex-wrap gap-2.5"><button id="retakeBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Retake Test</button><button id="backHomeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">All Chapters</button></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"><p class="text-xs text-indigo-700">Final Score</p><p id="resScore" class="text-2xl font-extrabold text-indigo-700 mt-1">0 / 0</p></div>
+        <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><p class="text-xs text-emerald-700">Correct (+2)</p><p id="resCorrect" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p></div>
+        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40"><p class="text-xs text-rose-700">Wrong (-0.5)</p><p id="resWrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</p></div>
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-600">Accuracy</p><p id="resAccuracy" class="text-2xl font-extrabold mt-1">0%</p></div>
+      </div>
+      <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex" id="resultBar"></div>
+      <div class="flex flex-wrap justify-between text-xs text-slate-500 mt-2"><span id="resBreakdownText"></span><span>Negative Marking: -0.5 per wrong answer</span></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><h3 class="text-lg font-bold">Detailed Solution Review</h3><div class="flex flex-wrap gap-2" id="reviewFilterBtns"><button data-filter="all" type="button" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All</button><button data-filter="correct" type="button" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border">Correct</button><button data-filter="wrong" type="button" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border">Incorrect</button><button data-filter="skipped" type="button" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border">Unattempted</button></div></div>
+    <div id="solutionsList" class="space-y-4"></div>
+  </section>
+
+  <div id="submitModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-white dark:bg-slate-900 border rounded-2xl max-w-md w-full p-6 shadow-xl"><h3 class="text-lg font-bold mb-2">Test Submit Karein?</h3><p id="submitSummaryText" class="text-sm text-slate-600 mb-5"></p><div class="flex justify-end gap-3"><button id="cancelSubmitBtn" type="button" class="px-4 py-2 rounded-xl border text-sm font-semibold">Wapas Jayein</button><button id="confirmSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Haan, Submit Karein</button></div></div></div>
+
+  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-white dark:bg-slate-900 border rounded-2xl max-w-xl w-full p-6 shadow-xl"><div class="flex justify-between mb-3"><h3 class="text-lg font-bold">Apna Question Bank (JSON) Import Karein</h3><button id="closeImportBtn" type="button" class="text-slate-400 font-bold text-lg">&times;</button></div><p class="text-xs text-slate-500 mb-3">Neeche apna JSON paste karein. Format: <code>[{"subject":"...","chapter":"...","questions":[...]}]</code></p><textarea id="jsonInput" rows="8" class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-950 font-mono text-xs mb-4" placeholder='[{&quot;subject&quot;:&quot;Polity&quot;,&quot;chapter&quot;:&quot;My Chapter&quot;,&quot;questions&quot;:[{&quot;question&quot;:&quot;Sample?&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],&quot;correctIndex&quot;:0,&quot;explanation&quot;:&quot;A is right.&quot;}]}]'></textarea><div class="flex justify-between gap-2"><button id="loadSampleJsonBtn" type="button" class="text-xs font-semibold text-indigo-600">Load Sample Template</button><div class="flex gap-2"><button id="cancelImportBtn" type="button" class="px-4 py-2 rounded-xl border text-sm font-semibold">Cancel</button><button id="saveImportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Add Chapters</button></div></div></div></div>
+
+  <script>
+    const DEFAULT_CHAPTERS = [
+      {id:'polity-1',subject:'Polity',chapter:'Fundamental Rights & Directive Principles',durationMinutes:5,questions:[
+        {id:1,question:'Bharatiya Samvidhan ka kaunsa Article "Right to Equality" (Samanta ka Adhikar) se sambandhit hai?',options:['Articles 12–13','Articles 14–18','Articles 19–22','Articles 25–28'],correctIndex:1,explanation:'Samvidhan ke Part III mein Articles 14 se 18 tak Right to Equality ka pravdhan hai.'},
+        {id:2,question:'Dr. B.R. Ambedkar ne kis Article ko Samvidhan ka "Heart and Soul" kaha tha?',options:['Article 14','Article 19','Article 21','Article 32'],correctIndex:3,explanation:'Article 32 (Right to Constitutional Remedies) ko Dr. Ambedkar ne Samvidhan ka Heart and Soul kaha tha.'},
+        {id:3,question:'Directive Principles of State Policy (DPSP) Bharat ke Samvidhan mein kis desh se liye gaye hain?',options:['USA','United Kingdom','Ireland','Canada'],correctIndex:2,explanation:'DPSP (Part IV, Articles 36–51) ko Irish Constitution se liya gaya hai.'},
+        {id:4,question:'42nd Constitutional Amendment Act (1976) ke dwara Samvidhan mein kaunsa naya bhaag joda gaya?',options:['Part IVA (Fundamental Duties)','Part IX (Panchayats)','Part III (Fundamental Rights)','Part XI (Union-State Relations)'],correctIndex:0,explanation:'42nd Amendment 1976 se Part IVA (Article 51A) joda gaya.'},
+        {id:5,question:'Right to Education (Article 21A) kis umra ke bachchon ko shiksha deta hai?',options:['5 se 12 saal','6 se 14 saal','6 se 18 saal','3 se 10 saal'],correctIndex:1,explanation:'Article 21A mein 6 se 14 varsh ke bachchon ke liye muft shiksha ka adhikar hai.'}
+      ]},
+      {id:'history-1',subject:'History',chapter:'Modern India & Freedom Struggle',durationMinutes:5,questions:[
+        {id:1,question:'1857 ki kranti ki shuruat Meerut se kis tareekh ko hui thi?',options:['29 March 1857','10 May 1857','15 June 1857','18 April 1857'],correctIndex:1,explanation:'10 May 1857 ko Meerut se 1857 ke vidroh ki shuruat hui thi.'},
+        {id:2,question:'Indian National Congress ki sthapna 1885 mein kisne ki thi?',options:['W.C. Bonnerjee','Dadabhai Naoroji','A.O. Hume','Bal Gangadhar Tilak'],correctIndex:2,explanation:'A.O. Hume ne 1885 mein INC ki sthapna ki thi.'},
+        {id:3,question:'Mahatma Gandhi ne Dandi March kis varsh shuru kiya tha?',options:['1920','1928','1930','1942'],correctIndex:2,explanation:'Dandi March 12 March 1930 ko shuru hua.'},
+        {id:4,question:'"Swaraj mera janmasiddh adhikar hai" naara kisne diya tha?',options:['Lala Lajpat Rai','Bal Gangadhar Tilak','Bipin Chandra Pal','Subhas Chandra Bose'],correctIndex:1,explanation:'Yeh naara Lokmanya Bal Gangadhar Tilak ne diya tha.'},
+        {id:5,question:'Cabinet Mission Plan Bharat kis saal aaya tha?',options:['1942','1945','1946','1947'],correctIndex:2,explanation:'1946 mein Cabinet Mission Bharat aaya tha.'}
+      ]},
+      {id:'geography-1',subject:'Geography',chapter:'Indian Rivers & Physiography',durationMinutes:5,questions:[
+        {id:1,question:'Bharat ki sabse lambi nadi kaunsi hai?',options:['Brahmaputra','Godavari','Ganga','Yamuna'],correctIndex:2,explanation:'Ganga Bharat mein behne wali sabse lambi nadi hai.'},
+        {id:2,question:'Kaunsi nadi "Dakshin Ganga" ke naam se jaani jaati hai?',options:['Krishna','Kaveri','Godavari','Narmada'],correctIndex:2,explanation:'Godavari ko Dakshin Ganga kaha jaata hai.'},
+        {id:3,question:'Narmada aur Tapi kahan girti hain?',options:['Bay of Bengal','Arabian Sea','Ganga','Indian Ocean'],correctIndex:1,explanation:'Narmada aur Tapi Arabian Sea mein girti hain.'},
+        {id:4,question:'Tropic of Cancer Bharat ke kitne rajyon se guzarti hai?',options:['6','7','8','9'],correctIndex:2,explanation:'Kark Rekha Bharat ke 8 rajyon se guzarti hai.'},
+        {id:5,question:'Loktak Lake kis rajya mein hai?',options:['Assam','Manipur','Meghalaya','Sikkim'],correctIndex:1,explanation:'Loktak Lake Manipur mein sthit hai.'}
+      ]},
+      {id:'science-1',subject:'General Science',chapter:'Human Body, Vitamins & Physics Basics',durationMinutes:5,questions:[
+        {id:1,question:'Vitamin C ki kami se kaunsa rog hota hai?',options:['Rickets','Scurvy','Beriberi','Night Blindness'],correctIndex:1,explanation:'Vitamin C ki kami se Scurvy hota hai.'},
+        {id:2,question:'Lens ki power ki SI unit kya hai?',options:['Watt','Dioptre','Joule','Hertz'],correctIndex:1,explanation:'Lens ki power Dioptre mein maapi jaati hai.'},
+        {id:3,question:'Human blood ka pH lagbhag kitna hota hai?',options:['5.5','6.4','7.4','8.5'],correctIndex:2,explanation:'Manav rakt ka normal pH lagbhag 7.4 hota hai.'},
+        {id:4,question:'Cell ka "Powerhouse" kise kaha jaata hai?',options:['Ribosome','Golgi Body','Mitochondria','Lysosome'],correctIndex:2,explanation:'Mitochondria ko cell ka powerhouse kaha jaata hai.'},
+        {id:5,question:'Sound waves kis prakar ki tarangein hoti hain?',options:['Transverse Electromagnetic','Longitudinal Mechanical','Static Waves','Gamma Waves'],correctIndex:1,explanation:'Sound waves longitudinal mechanical waves hain.'}
+      ]}
+    ];
+
+    let chapters=[...DEFAULT_CHAPTERS],activeSubject='All',currentTest=null,currentIdx=0,responses={},marked={},visited={},timeRemaining=0,timerInterval=null,testStartTime=0,lastResult=null,currentReviewFilter='all';
+    function getBestScores(){try{return JSON.parse(localStorage.getItem('gs_mock_best_scores')||'{}')}catch(e){return{}}}
+    function saveBestScore(id,score,max){try{const s=getBestScores(),prev=s[id];if(!prev||score>prev.score){s[id]={score,maxScore:max,date:new Date().toLocaleDateString()};localStorage.setItem('gs_mock_best_scores',JSON.stringify(s))}}catch(e){}}
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
+    const themeToggleBtn=document.getElementById('themeToggleBtn'),themeIcon=document.getElementById('themeIcon');
+    function applyTheme(d){document.documentElement.classList.toggle('dark',d);themeIcon.textContent=d?'☀️':'🌙';try{localStorage.setItem('gs_mock_theme',d?'dark':'light')}catch(e){}}
+    let initialDark=false;try{initialDark=localStorage.getItem('gs_mock_theme')==='dark'}catch(e){}applyTheme(initialDark);
+    themeToggleBtn.addEventListener('click',()=>applyTheme(!document.documentElement.classList.contains('dark')));
+
+    function escapeHtml(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+    function renderSubjectTabs(){const subjects=['All',...new Set(chapters.map(c=>c.subject))],container=document.getElementById('subjectTabs');container.innerHTML='';subjects.forEach(sub=>{const b=document.createElement('button');b.type='button';b.className=`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap ${sub===activeSubject?'bg-indigo-600 text-white shadow-sm':'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}`;b.textContent=sub;b.onclick=()=>{activeSubject=sub;renderSubjectTabs();renderChapters()};container.appendChild(b)})}
+    function renderChapters(){const grid=document.getElementById('chapterGrid'),bestScores=getBestScores(),filtered=activeSubject==='All'?chapters:chapters.filter(c=>c.subject===activeSubject);grid.innerHTML='';filtered.forEach(ch=>{const best=bestScores[ch.id],max=ch.questions.length*2,card=document.createElement('div');card.className='bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all';card.innerHTML=`<div><div class="flex justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 text-xs font-bold">${escapeHtml(ch.subject)}</span>${best?`<span class="text-xs font-semibold text-emerald-600">Best: ${best.score}/${best.maxScore}</span>`:''}</div><h3 class="font-bold text-base sm:text-lg mb-2">${escapeHtml(ch.chapter)}</h3><div class="flex gap-3 text-xs text-slate-500 mb-5"><span>📝 ${ch.questions.length} Questions</span><span>⏱ ${ch.durationMinutes||5} Mins</span><span>🎯 ${max} Marks</span></div></div><button type="button" class="start-ch-btn w-full py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-semibold">Start Mock Test &rarr;</button>`;card.querySelector('.start-ch-btn').onclick=()=>startTest(ch);grid.appendChild(card)})}
+
+    function startTest(ch){currentTest={id:ch.id,subject:ch.subject,chapter:ch.chapter,questions:ch.questions,durationSeconds:(ch.durationMinutes||Math.max(3,ch.questions.length))*60};currentIdx=0;responses={};marked={};visited={0:true};timeRemaining=currentTest.durationSeconds;testStartTime=Date.now();document.getElementById('homeView').classList.add('hidden');document.getElementById('resultView').classList.add('hidden');document.getElementById('examView').classList.remove('hidden');document.getElementById('examSubjectBadge').textContent=currentTest.subject;document.getElementById('examChapterTitle').textContent=currentTest.chapter;startTimer();renderQuestion();renderPalette();window.scrollTo({top:0,behavior:'smooth'})}
+    document.getElementById('startFullMockBtn').onclick=()=>startTest({id:'full-mixed-mock',subject:'All Subjects',chapter:'Full Length Mixed GS Mock',durationMinutes:Math.max(10,chapters.flatMap(c=>c.questions).length),questions:chapters.flatMap(c=>c.questions)});
+    function startTimer(){clearInterval(timerInterval);updateTimerUI();timerInterval=setInterval(()=>{timeRemaining--;updateTimerUI();if(timeRemaining<=0){clearInterval(timerInterval);showToast('Samay samapt! Test submit ho raha hai.');finishTest()}},1000)}
+    function updateTimerUI(){const m=Math.floor(Math.max(0,timeRemaining)/60),s=Math.max(0,timeRemaining)%60;document.getElementById('timerDisplay').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;document.getElementById('timerBox').className=timeRemaining<=60?'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-mono font-bold':'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold'}
+
+    function renderQuestion(){const q=currentTest.questions[currentIdx];visited[currentIdx]=true;document.getElementById('questionCounter').textContent=`Question ${currentIdx+1} of ${currentTest.questions.length}`;document.getElementById('reviewStatusBadge').classList.toggle('hidden',!marked[currentIdx]);document.getElementById('questionText').textContent=q.question;const container=document.getElementById('optionsContainer');container.innerHTML='';const letters=['A','B','C','D'],selected=responses[currentIdx];q.options.forEach((opt,i)=>{const sel=selected===i,b=document.createElement('button');b.type='button';b.className=`w-full text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${sel?'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40':'border-slate-200 dark:border-slate-800 hover:border-indigo-300'}`;b.innerHTML=`<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${sel?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}">${letters[i]||i+1}</span><span class="text-sm sm:text-base font-medium pt-0.5">${escapeHtml(opt)}</span>`;b.onclick=()=>{responses[currentIdx]=i;renderQuestion();renderPalette()};container.appendChild(b)});document.getElementById('prevBtn').disabled=currentIdx===0;document.getElementById('saveNextBtn').textContent=currentIdx===currentTest.questions.length-1?'Save':'Save & Next →'}
+    function renderPalette(){const grid=document.getElementById('paletteGrid');grid.innerHTML='';let ac=0,nac=0,mc=0,nv=0;currentTest.questions.forEach((_,idx)=>{const ans=responses[idx]!==undefined&&responses[idx]!==null,isM=!!marked[idx],vis=!!visited[idx];let cls='bg-slate-200 dark:bg-slate-800 text-slate-700';if(isM){mc++;cls='bg-purple-600 text-white'}else if(ans){ac++;cls='bg-emerald-500 text-white'}else if(vis){nac++;cls='bg-rose-500 text-white'}else nv++;const b=document.createElement('button');b.type='button';b.className=`relative h-10 rounded-xl font-bold text-sm ${cls} ${idx===currentIdx?'ring-2 ring-indigo-600':''}`;b.textContent=idx+1;b.onclick=()=>{currentIdx=idx;renderQuestion();renderPalette()};grid.appendChild(b)});document.getElementById('countAnswered').textContent=ac;document.getElementById('countNotAnswered').textContent=nac;document.getElementById('countMarked').textContent=mc;document.getElementById('countNotVisited').textContent=nv}
+
+    document.getElementById('prevBtn').onclick=()=>{if(currentIdx>0){currentIdx--;renderQuestion();renderPalette()}};
+    document.getElementById('clearBtn').onclick=()=>{delete responses[currentIdx];delete marked[currentIdx];renderQuestion();renderPalette()};
+    document.getElementById('saveNextBtn').onclick=()=>{if(currentIdx<currentTest.questions.length-1)currentIdx++;renderQuestion();renderPalette()};
+    document.getElementById('markReviewBtn').onclick=()=>{marked[currentIdx]=true;if(currentIdx<currentTest.questions.length-1)currentIdx++;renderQuestion();renderPalette()};
+    const palette=document.getElementById('paletteSidebar');document.getElementById('togglePaletteBtn').onclick=()=>palette.classList.toggle('hidden');document.getElementById('closePaletteBtn').onclick=()=>palette.classList.add('hidden');
+
+    const submitModal=document.getElementById('submitModal');document.getElementById('submitTestBtn').onclick=()=>{const total=currentTest.questions.length,answered=Object.values(responses).filter(v=>v!==undefined&&v!==null).length;document.getElementById('submitSummaryText').textContent=`Aapne ${total} mein se ${answered} questions attempt kiye hain (${total-answered} unattempted). Kya aap submit karna chahte hain?`;submitModal.classList.remove('hidden')};document.getElementById('cancelSubmitBtn').onclick=()=>submitModal.classList.add('hidden');document.getElementById('confirmSubmitBtn').onclick=()=>{submitModal.classList.add('hidden');finishTest()};
+
+    function finishTest(){clearInterval(timerInterval);const elapsedSec=Math.min(currentTest.durationSeconds,Math.round((Date.now()-testStartTime)/1000));let correct=0,wrong=0,skipped=0;const items=currentTest.questions.map((q,idx)=>{const ua=responses[idx];let status='skipped',marks=0;if(ua===undefined||ua===null)skipped++;else if(ua===q.correctIndex){correct++;status='correct';marks=2}else{wrong++;status='wrong';marks=-0.5}return{q,idx,userAns:ua,status,marks}});const score=correct*2-wrong*.5,max=currentTest.questions.length*2,attempted=correct+wrong,accuracy=attempted?Math.round(correct/attempted*100):0;saveBestScore(currentTest.id,score,max);lastResult={totalScore:score,maxScore:max,correct,wrong,skipped,accuracy,elapsedSec,items};document.getElementById('examView').classList.add('hidden');document.getElementById('resultView').classList.remove('hidden');const m=Math.floor(elapsedSec/60),s=elapsedSec%60;document.getElementById('resultChapterTitle').textContent=currentTest.chapter;document.getElementById('resultTimeTaken').textContent=`Time Taken: ${m}m ${s}s`;document.getElementById('resScore').textContent=`${score} / ${max}`;document.getElementById('resCorrect').textContent=correct;document.getElementById('resWrong').textContent=wrong;document.getElementById('resAccuracy').textContent=`${accuracy}%`;const tq=currentTest.questions.length,c=(correct/tq)*100,w=(wrong/tq)*100,sk=(skipped/tq)*100;document.getElementById('resultBar').innerHTML=`<div style="width:${c}%" class="bg-emerald-500 h-full"></div><div style="width:${w}%" class="bg-rose-500 h-full"></div><div style="width:${sk}%" class="bg-slate-300 h-full"></div>`;document.getElementById('resBreakdownText').textContent=`${correct} Correct, ${wrong} Wrong, ${skipped} Unattempted`;currentReviewFilter='all';updateFilterButtons();renderSolutions();window.scrollTo({top:0,behavior:'smooth'})}
+
+    function updateFilterButtons(){document.querySelectorAll('.review-filter-btn').forEach(b=>{const active=b.dataset.filter===currentReviewFilter;b.className=`review-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${active?'bg-indigo-600 text-white':'bg-white dark:bg-slate-900 border'}`})}
+    document.getElementById('reviewFilterBtns').onclick=e=>{const b=e.target.closest('.review-filter-btn');if(!b)return;currentReviewFilter=b.dataset.filter;updateFilterButtons();renderSolutions()};
+    function renderSolutions(){const list=document.getElementById('solutionsList');list.innerHTML='';const filtered=lastResult.items.filter(i=>currentReviewFilter==='all'||i.status===currentReviewFilter);if(!filtered.length){list.innerHTML='<div class="bg-white dark:bg-slate-900 border rounded-2xl p-8 text-center text-sm text-slate-500">Is category mein koi question nahi hai.</div>';return}const letters=['A','B','C','D'];filtered.forEach(({q,idx,userAns,status})=>{const badge=status==='correct'?'bg-emerald-100 text-emerald-800':status==='wrong'?'bg-rose-100 text-rose-800':'bg-slate-100 text-slate-700',label=status==='correct'?'Correct (+2)':status==='wrong'?'Incorrect (-0.5)':'Unattempted (0)';const opts=q.options.map((opt,i)=>{const cr=i===q.correctIndex,us=i===userAns;let cls='border-slate-200 dark:border-slate-800',tag='';if(cr){cls='border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40';tag='<span class="ml-auto text-xs font-bold text-emerald-600">✓ Right Answer</span>'}else if(us&&!cr){cls='border-rose-500 bg-rose-50 dark:bg-rose-950/40';tag='<span class="ml-auto text-xs font-bold text-rose-600">✗ Your Choice</span>'}return`<div class="p-3 rounded-xl border text-sm flex items-center gap-3 ${cls}"><span class="font-bold text-xs">${letters[i]||i+1}.</span><span>${escapeHtml(opt)}</span>${tag}</div>`}).join('');const card=document.createElement('div');card.className='bg-white dark:bg-slate-900 border rounded-2xl p-5 shadow-sm';card.innerHTML=`<div class="flex justify-between mb-3"><span class="font-bold text-sm text-slate-500">Question ${idx+1}</span><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badge}">${label}</span></div><p class="font-semibold text-base mb-4">${escapeHtml(q.question)}</p><div class="space-y-2 mb-4">${opts}</div><div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border text-sm"><span class="font-bold text-indigo-700">Explanation:</span> ${escapeHtml(q.explanation||'No explanation provided.')}</div>`;list.appendChild(card)})}
+
+    document.getElementById('retakeBtn').onclick=()=>startTest({id:currentTest.id,subject:currentTest.subject,chapter:currentTest.chapter,durationMinutes:Math.round(currentTest.durationSeconds/60),questions:currentTest.questions});
+    document.getElementById('backHomeBtn').onclick=()=>{document.getElementById('resultView').classList.add('hidden');document.getElementById('homeView').classList.remove('hidden');renderSubjectTabs();renderChapters();window.scrollTo({top:0,behavior:'smooth'})};
+
+    const importModal=document.getElementById('importModal');document.getElementById('openImportBtn').onclick=()=>importModal.classList.remove('hidden');document.getElementById('closeImportBtn').onclick=()=>importModal.classList.add('hidden');document.getElementById('cancelImportBtn').onclick=()=>importModal.classList.add('hidden');
+    document.getElementById('loadSampleJsonBtn').onclick=()=>document.getElementById('jsonInput').value=JSON.stringify([{subject:'Economy',chapter:'RBI & Monetary Policy',durationMinutes:3,questions:[{question:'Reserve Bank of India ki sthapna kis varsh hui thi?',options:['1935','1947','1949','1950'],correctIndex:0,explanation:'RBI ki sthapna 1 April 1935 ko hui thi.'},{question:'Repo Rate kya hai?',options:['Public loan rate','RBI se banks ka short-term loan','Banks ka deposit rate','Inflation'],correctIndex:1,explanation:'Repo rate woh rate hai jis par RBI banks ko short-term loan deta hai.'}]}],null,2);
+    document.getElementById('saveImportBtn').onclick=()=>{const raw=document.getElementById('jsonInput').value.trim();if(!raw){showToast('Pehle JSON data paste karein.');return}try{const parsed=JSON.parse(raw);if(!Array.isArray(parsed)||!parsed.length)throw new Error('JSON ek array hona chahiye.');let added=0;parsed.forEach((item,idx)=>{if(item.subject&&item.chapter&&Array.isArray(item.questions)&&item.questions.length){chapters.unshift({id:'custom-'+Date.now()+'-'+idx,subject:String(item.subject),chapter:String(item.chapter),durationMinutes:Number(item.durationMinutes)||Math.max(3,item.questions.length),questions:item.questions.map((q,qIdx)=>({id:qIdx+1,question:String(q.question||'Untitled Question'),options:Array.isArray(q.options)?q.options.map(String):['A','B','C','D'],correctIndex:Number.isInteger(q.correctIndex)?q.correctIndex:0,explanation:String(q.explanation||'')}))});added++}});if(!added)throw new Error('Valid chapters nahi mile.');importModal.classList.add('hidden');document.getElementById('jsonInput').value='';activeSubject='All';renderSubjectTabs();renderChapters();showToast(`${added} naye chapter(s) add ho gaye!`)}catch(err){showToast('Invalid JSON format: '+err.message)}};
+
+    renderSubjectTabs();renderChapters();
+  </script>
+</body>
+</html>
